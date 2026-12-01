@@ -1,0 +1,27 @@
+# API credentials
+.env
+.env.local
+
+# Local clips, model response cache, and generated outputs
+basketball/data/*
+!basketball/data/input/
+basketball/data/input/*
+!basketball/data/input/.gitkeep
+
+# Python environments and generated files
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.ipynb_checkpoints/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# OS/editor files
+.DS_Store
+._*
+.idea/
+.vscode/
+*.swp
