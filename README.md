@@ -1,33 +1,31 @@
 # Human Pose Estimation
 
-This repository contains four video analysis demos. They use AI pose estimation to follow body movement and create an annotated video and results for each session.
+Analyze basketball and exercise videos with pose estimation. Each demo creates a video with movement overlays and a report of the results.
 
-- **Basketball:** follows the shooter, ball, and hoop; marks shots as makes or misses and creates a shot chart.
-- **Chin-ups:** counts chin-up repetitions and shows how long each pull takes.
-- **Pull-ups:** counts pull-up repetitions, measures their timing, and marks each as full or partial range.
-- **Push-ups:** counts repetitions and checks depth and whether the back stays straight.
+## Demos
 
-The basketball, chin-up, pull-up, and push-up demos come from [Jeremy Park’s vision-demos project](https://github.com/jeremyipark/vision-demos). The original Apache 2.0 license is included in [`LICENSE`](LICENSE).
+| Demo | What it does |
+|---|---|
+| **Basketball** | Tracks the shooter, ball, and hoop; labels shots as makes or misses and creates a shot chart. |
+| **Chin-ups** | Counts reps and measures each pull. |
+| **Pull-ups** | Counts reps, measures pull time, and marks reps as full or partial range. |
+| **Push-ups** | Counts reps and checks depth and back position. |
 
-## What you need
+## Setup
 
-- Conda or Mamba, to set up Python and the video tools.
-- A VLM Run API key, used to send video frames to the pose estimation models.
-- Your own video clips. Use clear footage where the full person is visible.
+You need [Conda or Mamba](https://conda-forge.org/download/) and a [VLM Run API key](https://app.vlm.run/). The demos run on your computer, while pose detection uses VLM Run's hosted service.
 
-The programs run on your computer, but pose estimation uses VLM Run’s hosted service. Keep your API key in the root `.env` file. That file, your videos, cached model results, and generated outputs are excluded from Git.
-
-Create the local key file once from the repository root:
+Create a local `.env` file from the repository root:
 
 ```bash
 cp .env.example .env
 ```
 
-Then add your key after `VLMRUN_API_KEY=` in `.env`.
+Add your key after `VLMRUN_API_KEY=` in `.env`. Keep this file private; Git ignores it.
 
 ## Run a demo
 
-Each demo has its own Conda environment. Run the setup command for the demo you want from the repository root.
+Each demo has its own Conda environment. Create the environment from the repository root, activate it, then move into that demo's folder.
 
 ### Basketball
 
@@ -37,7 +35,7 @@ conda activate basketball
 cd basketball
 ```
 
-Put a landscape clip in `basketball/data/input/`. Keep the camera still and include the shooter and hoop. Run one clip by name, or run all clips in that folder:
+Put a landscape video in `basketball/data/input/`. Keep the camera still, with both the shooter and the hoop visible. From the `basketball` folder, run one clip or all clips in the input folder:
 
 ```bash
 python main.py data/input/my-session.mov
@@ -52,13 +50,13 @@ conda activate chin_ups
 cd chin_ups
 ```
 
-Put your video at `chin_ups/data/input/chin_ups.mov`, then run:
+Put your video at `chin_ups/data/input/chin_ups.mov`. From the `chin_ups` folder, run:
 
 ```bash
 python main.py
 ```
 
-If your video has a different name, change `INPUT_VIDEO` in `chin_ups/config.py` to match it.
+To use another filename, update `INPUT_VIDEO` in `chin_ups/config.py`.
 
 ### Pull-ups
 
@@ -68,14 +66,14 @@ conda activate pull_ups
 cd pull_ups
 ```
 
-Put your clips in `pull_ups/data/input/`. Film from the front or back and keep the person and bar visible. Run one clip, or all clips in the folder:
+Put videos in `pull_ups/data/input/`. Film from the front or back, with the person and bar visible. From the `pull_ups` folder, run one clip or all clips:
 
 ```bash
 python main.py data/input/my-set.mov
 python main.py
 ```
 
-Optional: calibrate the pull-up demo with a set where each rep reaches full range. This helps it grade partial reps against your own range:
+To grade full and partial reps against your own range, you can first calibrate using a clip where each rep reaches full range:
 
 ```bash
 python calibrate.py data/input/full-set.mov
@@ -89,7 +87,7 @@ conda activate push_ups
 cd push_ups
 ```
 
-Put your clips in `push_ups/data/input/`. Film from the side, with the person’s full body visible and the camera roughly level with the floor. Run one clip, or all clips in the folder:
+Put videos in `push_ups/data/input/`. Film from the side, with the full body visible and the camera level with the floor. From the `push_ups` folder, run one clip or all clips:
 
 ```bash
 python main.py data/input/my-set.mov
@@ -98,15 +96,19 @@ python main.py
 
 ## Results and settings
 
-Each demo saves its finished video and reports under its own `data/output/` folder. It also caches model results locally, so a repeated run can reuse previous work. These files are not committed to this repository.
+Each demo saves its videos and reports in that demo's `data/output/` folder. Cached model responses are saved in `data/cache/` so repeated runs can reuse them. Input videos, cache files, and results are excluded from Git.
 
-To change a demo’s thresholds, video settings, or input options, edit its `config.py`. For extra options and a fuller explanation, open that demo’s README:
+To change a demo's input path or analysis settings, edit its `config.py`. More details and command options are in each demo's guide:
 
-- [Basketball guide](basketball/README.md)
-- [Chin-up guide](chin_ups/README.md)
-- [Pull-up guide](pull_ups/README.md)
-- [Push-up guide](push_ups/README.md)
+- [Basketball](basketball/README.md)
+- [Chin-ups](chin_ups/README.md)
+- [Pull-ups](pull_ups/README.md)
+- [Push-ups](push_ups/README.md)
 
-## Using your own videos
+## Video privacy
 
-Add your own clips to the chosen demo’s `data/input/` folder and run it locally. The clips stay on your computer and are not added to GitHub. During analysis, frames are sent to VLM Run for pose estimation, so the service processes those frames. Do not use private footage unless you are comfortable with that data sharing.
+Your original clips stay in the local input folders and are not committed to this repository. The demos send video frames to VLM Run for pose detection. Check the provider's data policies before processing footage you consider private.
+
+## License
+
+Licensed under the Apache License 2.0. See [`LICENSE`](LICENSE).
