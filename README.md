@@ -1,49 +1,112 @@
-# Human Pose Estimation — Basketball Demo
+# Human Pose Estimation
 
-A basketball shot analysis project that uses **ViTPose** to track a shooter's pose and **SAM 3.1** to follow the ball and hoop. It labels shots as makes or misses, draws a top-down shot chart, and can visualize shooting form.
+This repository contains four video analysis demos. They use AI pose estimation to follow body movement and create an annotated video and results for each session.
 
-This repository contains the `basketball` demo from [jeremyipark/vision-demos](https://github.com/jeremyipark/vision-demos/tree/main/basketball), with its required source files, environment definition, and Apache 2.0 license. The demo calls the [VLM Run Gateway](https://www.vlm.run/gateway); inference is not performed by this repository alone.
+- **Basketball:** follows the shooter, ball, and hoop; marks shots as makes or misses and creates a shot chart.
+- **Chin-ups:** counts chin-up repetitions and shows how long each pull takes.
+- **Pull-ups:** counts pull-up repetitions, measures their timing, and marks each as full or partial range.
+- **Push-ups:** counts repetitions and checks depth and whether the back stays straight.
 
-## Run locally
+The basketball, chin-up, pull-up, and push-up demos come from [Jeremy Park’s vision-demos project](https://github.com/jeremyipark/vision-demos). The original Apache 2.0 license is included in [`LICENSE`](LICENSE).
 
-1. Install Conda (or Mamba) and get a VLM Run API key from [app.vlm.run](https://app.vlm.run).
-2. From this repository's root, create your local environment file and add your key:
+## What you need
 
-   ```bash
-   cp .env.example .env
-   ```
+- Conda or Mamba, to set up Python and the video tools.
+- A VLM Run API key, used to send video frames to the pose estimation models.
+- Your own video clips. Use clear footage where the full person is visible.
 
-   Set `VLMRUN_API_KEY` in `.env`. Keep this file private; it is ignored by Git.
+The programs run on your computer, but pose estimation uses VLM Run’s hosted service. Keep your API key in the root `.env` file. That file, your videos, cached model results, and generated outputs are excluded from Git.
 
-3. Create and activate the Conda environment:
+Create the local key file once from the repository root:
 
-   ```bash
-   conda env create -f basketball/environment.yml
-   conda activate basketball
-   ```
+```bash
+cp .env.example .env
+```
 
-4. Put your own landscape video in `basketball/data/input/`. Keep the camera still and include both the shooter and hoop in frame.
-5. Run one video:
+Then add your key after `VLMRUN_API_KEY=` in `.env`.
 
-   ```bash
-   cd basketball
-   python main.py data/input/your-video.mov
-   ```
+## Run a demo
 
-   Or run every supported video in `basketball/data/input/`:
+Each demo has its own Conda environment. Run the setup command for the demo you want from the repository root.
 
-   ```bash
-   python main.py
-   ```
+### Basketball
 
-Results are written under `basketball/data/output/`; model responses are cached under `basketball/data/cache/`. Those local videos, cached data, and outputs are excluded from Git.
+```bash
+conda env create -f basketball/environment.yml
+conda activate basketball
+cd basketball
+```
 
-For command-line options and optional analysis scripts, see [`basketball/README.md`](basketball/README.md). For the method overview, see [`basketball/how-it-works.md`](basketball/how-it-works.md).
+Put a landscape clip in `basketball/data/input/`. Keep the camera still and include the shooter and hoop. Run one clip by name, or run all clips in that folder:
+
+```bash
+python main.py data/input/my-session.mov
+python main.py
+```
+
+### Chin-ups
+
+```bash
+conda env create -f chin_ups/environment.yml
+conda activate chin_ups
+cd chin_ups
+```
+
+Put your video at `chin_ups/data/input/chin_ups.mov`, then run:
+
+```bash
+python main.py
+```
+
+If your video has a different name, change `INPUT_VIDEO` in `chin_ups/config.py` to match it.
+
+### Pull-ups
+
+```bash
+conda env create -f pull_ups/environment.yml
+conda activate pull_ups
+cd pull_ups
+```
+
+Put your clips in `pull_ups/data/input/`. Film from the front or back and keep the person and bar visible. Run one clip, or all clips in the folder:
+
+```bash
+python main.py data/input/my-set.mov
+python main.py
+```
+
+Optional: calibrate the pull-up demo with a set where each rep reaches full range. This helps it grade partial reps against your own range:
+
+```bash
+python calibrate.py data/input/full-set.mov
+```
+
+### Push-ups
+
+```bash
+conda env create -f push_ups/environment.yml
+conda activate push_ups
+cd push_ups
+```
+
+Put your clips in `push_ups/data/input/`. Film from the side, with the person’s full body visible and the camera roughly level with the floor. Run one clip, or all clips in the folder:
+
+```bash
+python main.py data/input/my-set.mov
+python main.py
+```
+
+## Results and settings
+
+Each demo saves its finished video and reports under its own `data/output/` folder. It also caches model results locally, so a repeated run can reuse previous work. These files are not committed to this repository.
+
+To change a demo’s thresholds, video settings, or input options, edit its `config.py`. For extra options and a fuller explanation, open that demo’s README:
+
+- [Basketball guide](basketball/README.md)
+- [Chin-up guide](chin_ups/README.md)
+- [Pull-up guide](pull_ups/README.md)
+- [Push-up guide](push_ups/README.md)
 
 ## Using your own videos
 
-Replace the files in `basketball/data/input/` with your clips and run the program locally. Your clips do not need to be uploaded to GitHub. The program sends video frames to VLM Run's hosted models for pose and object detection, so you need an API key and should review that provider's current data-handling terms before processing private footage. Model replies and generated results stay in your local `basketball/data/` directory.
-
-## Attribution and license
-
-Adapted from the `basketball` project by [Jeremy Park](https://github.com/jeremyipark) in [vision-demos](https://github.com/jeremyipark/vision-demos). The upstream project is distributed under the [Apache License 2.0](LICENSE); its license is included here.
+Add your own clips to the chosen demo’s `data/input/` folder and run it locally. The clips stay on your computer and are not added to GitHub. During analysis, frames are sent to VLM Run for pose estimation, so the service processes those frames. Do not use private footage unless you are comfortable with that data sharing.
